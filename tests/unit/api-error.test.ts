@@ -42,7 +42,8 @@ describe("API validation errors", () => {
   it("reads field errors from a problem response and counts fields", async () => {
     const response = new Response(
       JSON.stringify({
-        title: "VALIDATION_ERROR",
+        title: "LAST_VARIANT",
+        code: "LAST_VARIANT",
         detail: "Two things need attention.",
         errors: {
           name: ["Enter a product name."],
@@ -53,6 +54,7 @@ describe("API validation errors", () => {
     );
     const parsed = await readApiError(response);
     expect(parsed.message).toBe("Two things need attention.");
+    expect(parsed.code).toBe("LAST_VARIANT");
     expect(parsed.errors).toEqual({
       name: ["Enter a product name."],
       price: ["Enter a valid price."],

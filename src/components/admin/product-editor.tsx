@@ -1348,7 +1348,12 @@ function VariantRow({
         { method: "DELETE" },
       );
       if (!response.ok) {
-        onError(await readError(response));
+        const parsed = await readApiError(response);
+        onError(
+          parsed.code === "LAST_VARIANT"
+            ? "This is the only active variant. Add another active variant first, or use the Delete product button at the top to remove the whole product."
+            : parsed.message,
+        );
         return;
       }
       await onChanged();
@@ -1481,7 +1486,7 @@ function VariantRow({
             disabled={disabled}
             className="min-h-11 rounded border border-danger/30 px-3 py-1.5 text-danger disabled:opacity-50"
           >
-            Delete
+            Delete variant
           </button>
         </div>
       ) : null}

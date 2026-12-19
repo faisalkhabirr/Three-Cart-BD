@@ -91,10 +91,10 @@ export function ProductDeleteButton({
           setOpen(true);
         }}
         disabled={disabled}
-        aria-label={`Delete ${productName}`}
+        aria-label={`Delete product ${productName}`}
         className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger/40 px-3 text-sm font-medium text-danger hover:bg-danger/5 disabled:opacity-40 ${className}`}
       >
-        Delete
+        Delete product
       </button>
 
       {open ? (

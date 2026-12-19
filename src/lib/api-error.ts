@@ -2,6 +2,7 @@ export type ApiFieldErrors = Record<string, string[]>;
 
 export type ParsedApiError = {
   message: string;
+  code?: string;
   errors: ApiFieldErrors;
 };
 
@@ -10,6 +11,7 @@ export async function readApiError(response: Response): Promise<ParsedApiError> 
     | {
         detail?: string;
         title?: string;
+        code?: string;
         errors?: Record<string, unknown>;
       }
     | null;
@@ -25,6 +27,7 @@ export async function readApiError(response: Response): Promise<ParsedApiError> 
   const firstError = Object.values(errors).flat()[0];
   return {
     message: body?.detail ?? firstError ?? body?.title ?? "Request failed.",
+    code: typeof body?.code === "string" ? body.code : undefined,
     errors,
   };
 }

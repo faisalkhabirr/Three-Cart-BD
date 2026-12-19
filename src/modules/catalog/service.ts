@@ -1042,7 +1042,7 @@ export async function deleteVariant(
     throw new CatalogError(
       "LAST_VARIANT",
       409,
-      "A product must keep at least one active variant.",
+      "This is the only active variant. Add another active variant before deleting it, or delete the whole product.",
     );
   }
 
