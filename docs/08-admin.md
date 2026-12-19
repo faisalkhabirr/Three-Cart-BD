@@ -22,7 +22,7 @@
 | **Orders** | Tabs: All, Pending, Contacted, Confirmed, Ready, Shipped, Delivered, Cancelled, Expired, Failed, Returned; search by order/phone/name; date range; cursor pagination | New-order highlight; SSE updates; sticky filters |
 | **Order detail** | Click-to-call, copy phone, address, map link, items, totals, timeline, notes, audit, actions, print | Sticky mobile action bar; legal next states only |
 | **Delivery** | Confirmed/Ready grouped by district; select; print manifest; export CSV; mark handed to courier | Show COD amount and landmark/notes |
-| **Products** | Image, name, SKU, price, available/on-hand, status, category; filters; archive | Worker read-only; Add product Owner/Manager |
+| **Products** | Image, name, SKU, price, available/on-hand, status, category; filters; archive; delete | Worker read-only; Add/Delete product Owner/Manager |
 | **Product editor** | Tabs: Basic, Media, Variants & pricing, Inventory, SEO, Preview; draft/publish | Validate before publish; “View on store” |
 | **Image uploader** | Drag/drop, progress, reorder, alt text, primary, delete, variant association | Max 10 × 8 MB; per-file errors |
 | **Categories** | Tree/list, create/edit, image, order, active, SEO | Prevent delete with products |

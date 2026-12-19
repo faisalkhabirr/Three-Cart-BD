@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Pool } from "pg";
 import type { PublicUser } from "@/modules/auth/service";
+import { getPublicProductBySlug } from "@/modules/catalog/public";
 import {
   archiveProduct,
   createCategory,
@@ -804,7 +805,8 @@ describe.skipIf(!runIntegration)("catalogue admin", () => {
     });
     const imageId = withImage.images[0]!.id;
 
-    await deleteProduct(product.id, actor, fakeMedia);
+    const result = await deleteProduct(product.id, actor, fakeMedia);
+    expect(result).toEqual({ mode: "permanent" });
     productId = null;
 
     expect(deletedImages.some((key) => key.endsWith(imageId))).toBe(true);
@@ -813,5 +815,103 @@ describe.skipIf(!runIntegration)("catalogue admin", () => {
     });
 
     await cleanupTestRows();
+  });
+
+  it("allows Managers to delete and blocks Workers and Moderators", async () => {
+    const product = await createTestProduct();
+
+    for (const role of ["WORKER", "MODERATOR"] as const) {
+      await expect(
+        deleteProduct(product.id, { ...actor, role }, fakeMedia),
+      ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    }
+    await expect(getProductAdmin(product.id)).resolves.toMatchObject({
+      id: product.id,
+    });
+
+    const result = await deleteProduct(
+      product.id,
+      { ...actor, role: "MANAGER" },
+      fakeMedia,
+    );
+    expect(result).toEqual({ mode: "permanent" });
+    productId = null;
+    await cleanupTestRows();
+  });
+
+  it("soft-deletes a product with stock history and hides it everywhere", async () => {
+    const category = await createTestCategory();
+    const suffix = randomUUID().slice(0, 8);
+    const product = await createProduct(
+      {
+        name: `Stocked Product ${suffix}`,
+        categoryId: category.id,
+        isFeatured: false,
+        variants: [
+          {
+            title: "Black",
+            options: { color: "Black" },
+            priceMinor: 10000,
+            weightGrams: 0,
+            isActive: true,
+            sortOrder: 0,
+            openingStockQty: 2,
+          },
+        ],
+      },
+      actor,
+    );
+    productId = product.id;
+
+    const withImage = await uploadProductImages({
+      productId: product.id,
+      buffers: [Buffer.from("image")],
+      actor,
+      media: fakeMedia,
+    });
+    const imageId = withImage.images[0]!.id;
+    await publishProduct(product.id, actor);
+    await expect(getPublicProductBySlug(product.slug)).resolves.not.toBeNull();
+
+    const mediaCallsBefore = deletedImages.length;
+    const result = await deleteProduct(product.id, actor, fakeMedia);
+
+    expect(result).toEqual({ mode: "hidden" });
+    expect(deletedImages).toHaveLength(mediaCallsBefore);
+    expect(deletedImages.some((key) => key.endsWith(imageId))).toBe(false);
+    expect(await getPublicProductBySlug(product.slug)).toBeNull();
+    await expect(getProductAdmin(product.id)).rejects.toMatchObject({
+      code: "PRODUCT_NOT_FOUND",
+    });
+    expect(await listProductsAdmin({ q: product.slug })).toHaveLength(0);
+
+    const stored = await pool!.query(
+      `select status, deleted_at from products where id = $1`,
+      [product.id],
+    );
+    expect(stored.rows[0]?.status).toBe("ARCHIVED");
+    expect(stored.rows[0]?.deleted_at).not.toBeNull();
+
+    const ledger = await pool!.query(
+      `select count(*)::int as count
+       from stock_ledger
+       where variant_id in (select id from product_variants where product_id = $1)`,
+      [product.id],
+    );
+    expect(ledger.rows[0]?.count).toBe(1);
+
+    const images = await pool!.query(
+      `select count(*)::int as count from product_images where product_id = $1`,
+      [product.id],
+    );
+    expect(images.rows[0]?.count).toBe(1);
+
+    const audit = await pool!.query(
+      `select after from audit_log
+       where entity_id = $1 and action = 'product.deleted'
+       order by created_at desc limit 1`,
+      [product.id],
+    );
+    expect(audit.rows[0]?.after).toMatchObject({ mode: "hidden" });
   });
 });

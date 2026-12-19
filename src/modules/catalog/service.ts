@@ -22,6 +22,7 @@ import {
   stockLedger,
 } from "@/db/schema/index";
 import { recordAudit } from "@/modules/audit/service";
+import { hasPermission } from "@/modules/auth/permissions";
 import type { PublicUser } from "@/modules/auth/service";
 import {
   isProcessingImageKey,
@@ -754,35 +755,65 @@ export async function archiveProduct(id: string, actor: PublicUser) {
   return getProductAdmin(id);
 }
 
+export type DeleteProductResult = {
+  mode: "permanent" | "hidden";
+};
+
 export async function deleteProduct(
   id: string,
   actor: PublicUser,
   media: ProductMediaService = mediaService,
-) {
-  if (actor.role !== "OWNER") {
-    throw new CatalogError("FORBIDDEN", 403, "Only the Owner can delete a product.");
+): Promise<DeleteProductResult> {
+  if (!hasPermission(actor.role, "products.manage")) {
+    throw new CatalogError(
+      "FORBIDDEN",
+      403,
+      "Only an Owner or Manager can delete a product.",
+    );
   }
 
-  await requireProduct(id);
+  const product = await requireProduct(id);
 
   const [ordered] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(orderItems)
-    .innerJoin(productVariants, eq(orderItems.variantId, productVariants.id))
+    .leftJoin(productVariants, eq(orderItems.variantId, productVariants.id))
+    .where(
+      sql`(${productVariants.productId} = ${id} OR ${orderItems.productSnapshot}->>'productId' = ${id})`,
+    );
+
+  const [ledger] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(stockLedger)
+    .innerJoin(productVariants, eq(stockLedger.variantId, productVariants.id))
     .where(eq(productVariants.productId, id));
 
-  if (Number(ordered?.count ?? 0) > 0) {
-    throw new CatalogError(
-      "PRODUCT_HAS_ORDERS",
-      409,
-      "Products with order history must be archived, not deleted.",
-    );
+  if (Number(ordered?.count ?? 0) > 0 || Number(ledger?.count ?? 0) > 0) {
+    return hideProduct(product, actor);
   }
 
   const images = await db
     .select({ id: productImages.id })
     .from(productImages)
     .where(eq(productImages.productId, id));
+
+  try {
+    const deleted = await db
+      .delete(products)
+      .where(and(eq(products.id, id), isNull(products.deletedAt)))
+      .returning({ id: products.id });
+
+    if (deleted.length === 0) {
+      throw new CatalogError("PRODUCT_NOT_FOUND", 404, "Product not found.");
+    }
+  } catch (error) {
+    if (error instanceof CatalogError) throw error;
+    if (hasPgCode(error, "23503")) {
+      // Order or ledger history appeared after the pre-check; keep history.
+      return hideProduct(product, actor);
+    }
+    throw error;
+  }
 
   for (const image of images) {
     try {
@@ -793,18 +824,46 @@ export async function deleteProduct(
     }
   }
 
-  try {
-    await db.delete(products).where(eq(products.id, id));
-  } catch {
-    throw new CatalogError(
-      "PRODUCT_HAS_LEDGER",
-      409,
-      "This product has stock ledger history and must be archived instead.",
-    );
-  }
-
-  await audit(actor, "product.deleted", "product", id);
+  await audit(actor, "product.deleted", "product", id, {
+    name: product.name,
+    slug: product.slug,
+    mode: "permanent",
+  });
   revalidateCatalogCache();
+  return { mode: "permanent" };
+}
+
+async function hideProduct(
+  product: typeof products.$inferSelect,
+  actor: PublicUser,
+): Promise<DeleteProductResult> {
+  const now = new Date();
+  await db
+    .update(products)
+    .set({
+      status: "ARCHIVED",
+      deletedAt: now,
+      updatedBy: actor.id,
+      updatedAt: now,
+    })
+    .where(and(eq(products.id, product.id), isNull(products.deletedAt)));
+
+  await audit(actor, "product.deleted", "product", product.id, {
+    name: product.name,
+    slug: product.slug,
+    mode: "hidden",
+  });
+  revalidateCatalogCache();
+  return { mode: "hidden" };
+}
+
+function hasPgCode(error: unknown, code: string): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current && typeof current === "object"; depth += 1) {
+    if ((current as { code?: unknown }).code === code) return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
 }
 
 export async function createVariant(

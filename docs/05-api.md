@@ -229,7 +229,7 @@ Rules:
 | `PATCH` | `/api/v1/admin/products/{id}` | Owner/Manager | Update |
 | `POST` | `/api/v1/admin/products/{id}/publish` | Owner/Manager | Validate/publish |
 | `POST` | `/api/v1/admin/products/{id}/archive` | Owner/Manager | Archive |
-| `DELETE` | `/api/v1/admin/products/{id}` | Owner | Only if no orders |
+| `DELETE` | `/api/v1/admin/products/{id}` | Owner/Manager | Smart delete: permanent if no orders/ledger, otherwise hide (soft delete) |
 | `POST` | `/api/v1/admin/products/{id}/images` | Owner/Manager/Worker | Multipart (max 10 × 8 MB) |
 | `PATCH` | `/api/v1/admin/products/{id}/images/reorder` | Owner/Manager/Worker | Order |
 | `PATCH` | `/api/v1/admin/products/{id}/images/{imageId}` | Owner/Manager/Worker | Alt/primary/variant |
@@ -241,6 +241,15 @@ Rules:
 | `POST` | `/api/v1/admin/categories` | Owner/Manager | Create |
 | `PATCH` | `/api/v1/admin/categories/{id}` | Owner/Manager | Update/reorder |
 | `DELETE` | `/api/v1/admin/categories/{id}` | Owner | Only if empty |
+
+Product delete is a "smart delete" for Owner/Manager. Products with no order
+items and no stock ledger rows are permanently deleted (including their R2
+image objects) and return `data.mode = "permanent"`. Products with any order or
+stock ledger history are soft-deleted (`deleted_at` set, status `ARCHIVED`,
+`data.mode = "hidden"`): they disappear from the storefront, search, sitemap,
+and admin product views/URLs, while orders, stock ledger, variants, inventory,
+and audit records stay intact. Both paths write `product.deleted` to the audit
+log and invalidate catalogue caches.
 
 Category creation accepts optional `parentId`, `description`, and `isActive`
 (defaults true). If `slug` is omitted and the name contains no Latin characters

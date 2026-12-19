@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductDeleteButton } from "@/components/admin/product-delete-button";
 import { hasPermission } from "@/modules/auth/permissions";
 import { requireCurrentPermission } from "@/modules/auth/server";
 import { listCategories, listProductsAdmin } from "@/modules/catalog/service";
@@ -31,6 +32,7 @@ export default async function AdminProductsPage({
   searchParams: Promise<{ q?: string; status?: string; categoryId?: string }>;
 }) {
   const user = await requireCurrentPermission("products.view");
+  const canManage = hasPermission(user.role, "products.manage");
   const params = await searchParams;
   const status = ["DRAFT", "ACTIVE", "ARCHIVED"].includes(params.status ?? "")
     ? (params.status as "DRAFT" | "ACTIVE" | "ARCHIVED")
@@ -54,7 +56,7 @@ export default async function AdminProductsPage({
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-4xl">Products</h1>
         </div>
-        {hasPermission(user.role, "products.manage") ? (
+        {canManage ? (
           <Link
             href="/admin/products/new"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-paper"
@@ -155,12 +157,20 @@ export default async function AdminProductsPage({
                   {product.categoryName ?? "—"} · Updated{" "}
                   {product.updatedAt.toLocaleDateString("en-BD")}
                 </p>
-                <Link
-                  href={`/admin/products/${product.id}`}
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line px-4 text-sm font-medium"
-                >
-                  Edit product
-                </Link>
+                <div className="mt-3 flex gap-2">
+                  <Link
+                    href={`/admin/products/${product.id}`}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-line px-4 text-sm font-medium"
+                  >
+                    Edit product
+                  </Link>
+                  {canManage ? (
+                    <ProductDeleteButton
+                      productId={product.id}
+                      productName={product.name}
+                    />
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>
@@ -204,12 +214,20 @@ export default async function AdminProductsPage({
                       {product.updatedAt.toLocaleDateString("en-BD")}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link
-                        href={`/admin/products/${product.id}`}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm underline"
-                      >
-                        Edit
-                      </Link>
+                      <div className="flex items-center justify-end gap-1">
+                        <Link
+                          href={`/admin/products/${product.id}`}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm underline"
+                        >
+                          Edit
+                        </Link>
+                        {canManage ? (
+                          <ProductDeleteButton
+                            productId={product.id}
+                            productName={product.name}
+                          />
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

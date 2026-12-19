@@ -25,6 +25,7 @@ import {
 } from "./image-upload";
 import { CategorySelect } from "./category-select";
 import { PendingImageCard } from "./pending-image-card";
+import { ProductDeleteButton } from "./product-delete-button";
 import { usePendingImages } from "./use-pending-images";
 import { useKeyboardOffset } from "./use-keyboard-offset";
 import {
@@ -733,6 +734,12 @@ export function ProductEditor({
             >
               Archive
             </button>
+            <ProductDeleteButton
+              productId={product.id}
+              productName={product.name}
+              redirectTo="/admin/products"
+              disabled={saving}
+            />
           </div>
         ) : null}
       </div>

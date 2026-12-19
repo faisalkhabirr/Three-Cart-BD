@@ -1,10 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { handleApiError, problem } from "@/lib/api-problem";
+import { handleApiError } from "@/lib/api-problem";
 import {
   assertSameOrigin,
   requireRequestPermission,
-  requireRequestUser,
 } from "@/modules/auth/guard";
 import {
   deleteProduct,
@@ -49,19 +48,10 @@ export async function DELETE(
 ) {
   try {
     assertSameOrigin(request);
-    const { user } = await requireRequestUser(request);
-    if (user.role !== "OWNER") {
-      return problem(
-        403,
-        "FORBIDDEN",
-        "FORBIDDEN",
-        "Only the Owner can delete a product.",
-        "/api/v1/admin/products/:id",
-      );
-    }
+    const { user } = await requireRequestPermission(request, "products.manage");
     const { id } = await context.params;
-    await deleteProduct(id, user);
-    return NextResponse.json({ data: { ok: true } });
+    const result = await deleteProduct(id, user);
+    return NextResponse.json({ data: { ok: true, mode: result.mode } });
   } catch (error) {
     return handleApiError(error, "/api/v1/admin/products/:id");
   }
