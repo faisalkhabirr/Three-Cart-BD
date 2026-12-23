@@ -2,39 +2,23 @@ import { expect, test } from "@playwright/test";
 import { E2E } from "../../scripts/e2e-fixtures";
 import {
   BASE_URL,
-  acceptNecessaryConsent,
   loginAs,
   nextIp,
   openOrderFromList,
   waitForAdminHydration,
 } from "./helpers";
 
-test("consent gate blocks analytics scripts", async ({ page }) => {
+test("does not show a privacy choices banner", async ({ page }) => {
   await page.goto("/");
-  const dialog = page.getByRole("dialog", { name: "Your privacy choices" });
-  await expect(dialog).toBeVisible();
-  await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
-  await expect(page.locator('script[src*="connect.facebook.net"]')).toHaveCount(0);
-
-  await dialog.getByRole("button", { name: "Necessary only" }).click();
-  await expect(dialog).toBeHidden();
-
-  const consent = (await page.context().cookies()).find(
-    (cookie) => cookie.name === "tc_consent",
-  );
-  expect(consent).toBeTruthy();
-  const parsed = JSON.parse(decodeURIComponent(consent!.value)) as {
-    analytics: boolean;
-    marketing: boolean;
-  };
-  expect(parsed).toMatchObject({ analytics: false, marketing: false });
-
-  await page.reload();
-  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole("dialog", { name: "Your privacy choices" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Privacy choices" }),
+  ).toHaveCount(0);
 });
 
 test("the PDP hints its first gallery image for LCP", async ({ page }) => {
-  await acceptNecessaryConsent(page.context());
   await page.goto(`/product/${E2E.productSlug}`);
   const first = page
     .getByRole("button", { name: "Open image 1 full screen" })
@@ -46,7 +30,6 @@ test("the PDP hints its first gallery image for LCP", async ({ page }) => {
 });
 
 test("cart persists and the drawer closes with Escape", async ({ page }) => {
-  await acceptNecessaryConsent(page.context());
   await page.goto(`/product/${E2E.productSlug}`);
   await page.getByTestId("add-to-cart").click();
   await expect(page.getByText("Added to your cart.")).toBeVisible();
@@ -71,7 +54,6 @@ test("COD purchase flows through confirmation, shipping, and delivery", async ({
     extraHTTPHeaders: { "cf-connecting-ip": nextIp() },
   });
   const customer = await customerContext.newPage();
-  await acceptNecessaryConsent(customerContext);
 
   await customer.goto(`/product/${E2E.productSlug}`);
   await customer.getByTestId("add-to-cart").click();

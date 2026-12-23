@@ -15,7 +15,6 @@ import {
   loadCheckoutInfo,
   saveCheckoutInfo,
 } from "@/lib/checkout-info";
-import { getConsent } from "@/lib/consent";
 import { formatBdt } from "@/lib/money";
 import { SHIPPING_METHODS, inferShippingMethodFromCity } from "@/lib/shipping";
 import { displayVariantTitle } from "@/lib/variant-title";
@@ -164,7 +163,6 @@ export function CheckoutForm() {
     idempotencyKeyRef.current = idempotencyKey;
 
     const attribution = currentAttribution();
-    const consent = getConsent();
     const hasAttribution = Boolean(
       attribution?.utmSource ||
         attribution?.utmMedium ||
@@ -211,8 +209,8 @@ export function CheckoutForm() {
                 }
               : undefined,
           consent: {
-            analytics: consent?.analytics ?? false,
-            marketing: consent?.marketing ?? false,
+            analytics: true,
+            marketing: true,
           },
         }),
       });

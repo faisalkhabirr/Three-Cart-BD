@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../scripts/e2e-fixtures";
-import { acceptNecessaryConsent } from "./helpers";
 
 async function expectNoHorizontalOverflow(page: Page, label: string) {
   const overflow = await page.evaluate(
@@ -10,8 +9,6 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
 }
 
 test("360px storefront, PDP, cart, and checkout do not overflow", async ({ page }) => {
-  await acceptNecessaryConsent(page.context());
-
   await page.goto("/");
   await expectNoHorizontalOverflow(page, "home");
 

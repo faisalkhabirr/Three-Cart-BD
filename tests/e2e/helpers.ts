@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E } from "../../scripts/e2e-fixtures";
 
 export const BASE_URL = "http://localhost:3100";
@@ -15,24 +15,6 @@ export function nextIp(): string {
 export function nextPhone(): string {
   phoneCounter += 1;
   return `019${phoneCounter}`;
-}
-
-export async function acceptNecessaryConsent(context: BrowserContext): Promise<void> {
-  const consent = {
-    necessary: true,
-    analytics: false,
-    marketing: false,
-    version: 1,
-    updatedAt: new Date().toISOString(),
-  };
-  await context.addCookies([
-    {
-      name: "tc_consent",
-      value: encodeURIComponent(JSON.stringify(consent)),
-      domain: "localhost",
-      path: "/",
-    },
-  ]);
 }
 
 export async function loginAs(page: Page, email: string): Promise<void> {
@@ -103,7 +85,7 @@ export async function createOrderViaApi(
       },
       shippingMethod: "inside_ctg",
       turnstileToken: "e2e-test-token",
-      consent: { analytics: false, marketing: false },
+      consent: { analytics: true, marketing: true },
     },
   });
 

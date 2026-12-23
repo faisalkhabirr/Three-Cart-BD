@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { getConsent } from "@/lib/consent";
 import type { OrderConfirmationItem } from "@/modules/orders/service";
 
 export function PurchasePixel({
@@ -24,9 +23,6 @@ export function PurchasePixel({
     if (!["confirmed", "ready", "shipped", "delivered"].includes(status)) return;
     sent.current = true;
 
-    const consent = getConsent();
-    if (!consent) return;
-
     const value = totalMinor / 100;
     const contents = items.map((item) => ({
       id: item.sku,
@@ -34,7 +30,7 @@ export function PurchasePixel({
       item_price: item.unitPriceMinor / 100,
     }));
 
-    if (consent.analytics && window.gtag) {
+    if (window.gtag) {
       window.gtag("event", "purchase", {
         transaction_id: orderNumber,
         value,
@@ -49,7 +45,7 @@ export function PurchasePixel({
       });
     }
 
-    if (consent.marketing && window.fbq) {
+    if (window.fbq) {
       window.fbq(
         "track",
         "Purchase",

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CONSENT_EVENT, getConsent, type Consent } from "@/lib/consent";
+import { useEffect } from "react";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null;
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || null;
@@ -47,35 +46,10 @@ function ensurePixel(id: string) {
 }
 
 export function AnalyticsScripts() {
-  const [consent, setConsent] = useState<Consent | null>(null);
-
   useEffect(() => {
-    setConsent(getConsent());
-    const handler = (event: Event) => {
-      setConsent((event as CustomEvent<Consent>).detail);
-    };
-    window.addEventListener(CONSENT_EVENT, handler);
-    return () => window.removeEventListener(CONSENT_EVENT, handler);
+    if (GA_ID) ensureGa(GA_ID);
+    if (PIXEL_ID) ensurePixel(PIXEL_ID);
   }, []);
-
-  useEffect(() => {
-    if (GA_ID) {
-      if (consent?.analytics) {
-        ensureGa(GA_ID);
-      } else if (window.gtag) {
-        (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] =
-          true;
-      }
-    }
-
-    if (PIXEL_ID) {
-      if (consent?.marketing) {
-        ensurePixel(PIXEL_ID);
-      } else if (window.fbq) {
-        window.fbq("consent", "revoke");
-      }
-    }
-  }, [consent]);
 
   return null;
 }

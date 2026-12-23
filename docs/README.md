@@ -57,6 +57,7 @@ For incidents start at `ops/recovery-map.md`; cutover evidence is in
 | `decisions/ADR-0009-wp16-performance-accessibility.md` | Data caching, lazy lightbox, focus/reduced-motion fixes | WP16 |
 | `decisions/ADR-0010-wp18-staging-container-deploy.md` | Multi-stage Docker build, Compose stack, migration gate, noindex, env split | WP18 |
 | `decisions/ADR-0011-wp19-sentry.md` | Server-only Sentry, no PII collection, optional DSN, release from commit | WP19 |
+| `decisions/ADR-0012-default-analytics-and-marketing.md` | Analytics/marketing enabled by default; privacy banner removed | Post-launch |
 
 ## Working rule
 

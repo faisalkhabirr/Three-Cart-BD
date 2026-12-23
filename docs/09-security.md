@@ -176,7 +176,7 @@ Start report-only, fix violations, enforce. Admin: noindex/nofollow.
 - Logs: mask phone/email; never full address/access keys.
 - No PII in URLs; confirmation access key; tracking POST.
 - Retention: orders 5 years, marketing 24 months, audit 2 years, backups 30–90 days.
-- Consent for analytics/marketing; privacy policy lists processors/countries.
+- Analytics/marketing enabled by default (ADR-0012, no user opt-out UI); privacy policy lists processors/countries and describes measurement.
 - Cross-border hosting: Dhaka VPS, processors SG/US; disclose.
 - Follow GDPR-like principles; verify Bangladesh Digital Commerce Guidelines/Consumer Rights Act and any new data-protection law.
 - Breach response: detect, contain, assess, notify, postmortem.

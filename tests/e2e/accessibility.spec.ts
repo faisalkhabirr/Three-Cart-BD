@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../scripts/e2e-fixtures";
-import { acceptNecessaryConsent, loginAs } from "./helpers";
+import { loginAs } from "./helpers";
 
 async function expectNoSeriousAxe(page: Page, label: string) {
   const results = await new AxeBuilder({ page })
@@ -22,7 +22,6 @@ async function expectNoSeriousAxe(page: Page, label: string) {
 }
 
 test("home, shop, and PDP have no serious axe violations", async ({ page }) => {
-  await acceptNecessaryConsent(page.context());
   await page.goto("/");
   await expectNoSeriousAxe(page, "home");
 
@@ -38,7 +37,6 @@ test("home, shop, and PDP have no serious axe violations", async ({ page }) => {
 });
 
 test("cart and checkout have no serious axe violations", async ({ page }) => {
-  await acceptNecessaryConsent(page.context());
   await page.goto(`/product/${E2E.productSlug}`);
   await page.getByTestId("add-to-cart").click();
   await page.goto("/cart");

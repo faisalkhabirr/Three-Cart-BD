@@ -1,6 +1,7 @@
 # ADR-0007: Consent-gated analytics and purchase measurement
 
-- **Status:** Accepted
+- **Status:** Accepted; consent gating amended by ADR-0012 (analytics and
+  marketing enabled by default, no consent banner)
 - **Date:** 2026-11-26
 - **Work package:** WP14 — SEO, analytics, and Meta
 

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ConsentSettingsButton } from "@/components/analytics/consent-banner";
 import {
   CashLogoIcon,
   DeliveryLogoIcon,
@@ -202,10 +201,7 @@ export async function SiteFooter() {
               </Link>
             ))}
           </nav>
-          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {year} ThreeCart. All rights reserved.</p>
-            <ConsentSettingsButton className="flex min-h-11 items-center text-xs text-ink/60 transition-colors hover:text-accent" />
-          </div>
+          <p className="mt-2">© {year} ThreeCart. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -111,7 +111,7 @@ Sign-off: Manager confirms they can operate without the developer.
 
 **Analytics**
 - [ ] GA4 events; Pixel + CAPI dedupe; Purchase on Confirmed.
-- [ ] Consent works; checkout works without marketing consent.
+- [ ] No privacy-consent banner; GA4/Pixel load by default; privacy policy updated (ADR-0012).
 - [ ] UTM/fbclid attached; no PII.
 
 **Email**

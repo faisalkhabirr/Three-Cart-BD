@@ -34,7 +34,7 @@ still deletes only the named fixture product/users and their orders; point
 
 | File | Covers |
 |---|---|
-| `storefront.spec.ts` | consent gate, cart persistence/Escape, COD purchase → delivered |
+| `storefront.spec.ts` | no privacy banner, cart persistence/Escape, COD purchase → delivered |
 | `cancel-return.spec.ts` | cancel with reason, failed → returned → sellable |
 | `accessibility.spec.ts` | axe WCAG 2.0/2.1 A/AA; fails on serious/critical |
 | `mobile.spec.ts` | 360 px home/PDP/cart/checkout overflow |

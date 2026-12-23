@@ -155,7 +155,7 @@ WCAG AA contrast for body text. Accent is not body text.
 - Unique category/product copy, alt text, internal links.
 - Facebook/WhatsApp preview test after domain is live.
 
-**WP14 implementation:** consent banner, consent-gated GA4/Meta scripts, client view/cart/checkout events, server Purchase on confirmation, hashed CAPI/GA identifiers, client Purchase dedupe backup, first-touch UTM/fbclid cookie, and Organization/WebSite JSON-LD. Lead on placement is not implemented yet.
+**WP14 implementation:** GA4/Meta scripts enabled by default (no consent banner — ADR-0012), client view/cart/checkout events, server Purchase on confirmation, hashed CAPI/GA identifiers, client Purchase dedupe backup, first-touch UTM/fbclid cookie, and Organization/WebSite JSON-LD. Lead on placement is not implemented yet.
 
 ## 9. Analytics events
 
@@ -174,7 +174,7 @@ WCAG AA contrast for body text. Accent is not body text.
 - Pixel/CAPI share `event_id` for dedupe.
 - Purchase on Confirmed, not placement.
 - Hash PII (SHA-256) for CAPI; never send raw phone/email.
-- Consent banner; checkout works without marketing consent.
+- Analytics/marketing enabled by default with no consent banner (ADR-0012); no stock counts or raw PII sent; privacy policy lists processors/countries.
 - UTM/`fbclid` captured and attached to order.
 
 ## 10. Performance budgets

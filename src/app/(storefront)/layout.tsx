@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AnalyticsScripts } from "@/components/analytics/analytics-scripts";
 import { AttributionCapture } from "@/components/analytics/attribution-capture";
-import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartHydrator } from "@/components/cart/cart-hydrator";
 import { MiniCart } from "@/components/cart/mini-cart";
@@ -33,7 +32,6 @@ export default async function StorefrontLayout({
       </div>
       <SiteFooter />
       <CartDrawer notice={cartNotice} />
-      <ConsentBanner />
     </div>
   );
 }

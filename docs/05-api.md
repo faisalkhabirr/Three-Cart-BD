@@ -117,7 +117,7 @@ Cookie: `__Host-ck_session` in production; `ck_session` in development; HttpOnly
   },
   "note": "Call before delivery",
   "turnstileToken": "token",
-  "consent": { "analytics": true, "marketing": false },
+  "consent": { "analytics": true, "marketing": true },
   "attribution": {
     "source": "facebook",
     "utmSource": "facebook",

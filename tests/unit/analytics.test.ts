@@ -7,7 +7,7 @@ import {
   type AnalyticsOrder,
 } from "@/modules/analytics/purchase";
 import { parseAttribution } from "@/lib/attribution";
-import { parseConsent } from "@/lib/consent";
+import { getConsent } from "@/lib/consent";
 
 const order: AnalyticsOrder = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -66,23 +66,14 @@ describe("purchase analytics payloads", () => {
   });
 });
 
-describe("consent parsing", () => {
-  it("accepts a valid consent cookie and rejects malformed values", () => {
-    const valid = parseConsent(
-      encodeURIComponent(
-        JSON.stringify({
-          necessary: true,
-          analytics: true,
-          marketing: false,
-          version: 1,
-          updatedAt: "2026-11-26T00:00:00.000Z",
-        }),
-      ),
-    );
-    expect(valid).toMatchObject({ analytics: true, marketing: false, version: 1 });
-
-    expect(parseConsent("nope")).toBeNull();
-    expect(parseConsent(encodeURIComponent(JSON.stringify({ version: 2 })))).toBeNull();
+describe("default consent", () => {
+  it("enables analytics and marketing for every visitor", () => {
+    expect(getConsent()).toMatchObject({
+      necessary: true,
+      analytics: true,
+      marketing: true,
+      version: 1,
+    });
   });
 });
 

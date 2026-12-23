@@ -16,7 +16,7 @@ export type Policy = {
 
 export type PolicySlug = "privacy" | "terms" | "returns" | "shipping";
 
-const UPDATED = "7 December 2026";
+const UPDATED = "24 December 2026";
 
 export const POLICIES: Record<PolicySlug, Policy> = {
   privacy: {
@@ -31,7 +31,7 @@ export const POLICIES: Record<PolicySlug, Policy> = {
         heading: "What we collect",
         paragraphs: [
           "When you place an order we collect the details needed to confirm and deliver it: your name, phone number, email address, and delivery address. We also keep the items, quantities, prices, and delivery charge for that order.",
-          "When you browse, we may collect basic technical information such as your device type, browser, pages viewed, and the site that referred you. Analytics and marketing cookies are used only after you allow them.",
+          "When you browse, we may collect basic technical information such as your device type, browser, pages viewed, and the site that referred you. We use analytics and marketing tools to measure site usage and advertising performance.",
         ],
       },
       {
@@ -41,7 +41,7 @@ export const POLICIES: Record<PolicySlug, Policy> = {
           "To pack, dispatch, and deliver the order through our courier partners.",
           "To process cancellations, returns, replacements, and refunds.",
           "To prevent fraud and misuse of Cash on Delivery.",
-          "To understand which products and pages are useful, but only with your consent for analytics.",
+          "To understand which products and pages are useful through analytics and advertising measurement.",
           "To meet accounting, tax, and other legal obligations.",
         ],
       },
@@ -49,7 +49,7 @@ export const POLICIES: Record<PolicySlug, Policy> = {
         heading: "Who we share it with",
         paragraphs: [
           "We share the name, phone number, and address with the courier that delivers your parcel. We share order contact details with our email provider when we send a confirmation or status message.",
-          "We do not sell your personal information. We do not share your name or address with advertisers. If you allow marketing measurement, we may send a hashed version of your email or phone to measure ad performance; it is not readable as a phone number or email address in that form.",
+          "We do not sell your personal information. We do not share your name or address with advertisers. We use marketing measurement tools and may send a hashed version of your email or phone to measure ad performance; it is not readable as a phone number or email address in that form.",
         ],
       },
       {
@@ -61,7 +61,7 @@ export const POLICIES: Record<PolicySlug, Policy> = {
       {
         heading: "Cookies and analytics",
         paragraphs: [
-          "Necessary cookies keep the cart, your consent choice, and your staff session working. Analytics and marketing scripts load only after you allow them in the consent banner. You can change your choice at any time with the cookie settings link in the footer.",
+          "Necessary cookies keep the cart and staff session working. Analytics and marketing tools may set cookies to measure site usage and advertising performance. We do not send your name, phone, email, or address to these tools in readable form.",
         ],
       },
       {
